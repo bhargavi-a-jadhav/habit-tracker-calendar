@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Habit Hub</title>
+    <style>
+        body { background-color: #121212; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: white; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .phone-canvas { width: 360px; height: 720px; border: 8px solid #2b2b2b; border-radius: 40px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 20px 50px rgba(0,0,0,0.8); position: relative; }
+        .screen-content { padding: 20px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+
+        /* --- DASHBOARD: Blue and Black --- */
+        .theme-dashboard { background-color: #0b0f19; color: #e2e8f0; flex: 1; }
+        .dash-header { background: linear-gradient(135deg, #1e3a8a, #0f172a); padding: 25px 20px; border-bottom: 1px solid #1e293b; }
+        .add-habit-form { display: flex; gap: 8px; margin-bottom: 20px; }
+        .input-box { flex: 1; background-color: #111827; border: 1px solid #1e293b; padding: 10px 14px; border-radius: 10px; color: white; }
+        .submit-btn { background-color: #2563eb; color: white; border: none; padding: 10px 14px; border-radius: 10px; font-weight: bold; cursor: pointer; }
+        .habit-card { background-color: #111827; border: 1px solid #1e293b; padding: 18px; border-radius: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        
+        /* --- SUB-NAVIGATION DOCK --- */
+        .sub-nav { display: flex; background: rgba(0,0,0,0.1); padding: 5px; border-radius: 12px; margin-bottom: 15px; gap: 4px; }
+        .sub-nav-item { flex: 1; text-align: center; padding: 8px 0; border-radius: 8px; text-decoration: none; font-size: 12px; font-weight: bold; transition: 0.2s; }
+
+        /* --- THEME 1: Calendar View (Yellow, Pink, Green) --- */
+        .theme-calendar { background-color: #fefce8; color: #1e293b; flex: 1; }
+        .header-pink { background: linear-gradient(135deg, #fbcfe8, #fce7f3); padding: 15px 20px; display: flex; align-items: center; border-bottom: 2px solid #f9a8d4; color: #9d174d; }
+        .panel-green { background-color: #dcfce7; border: 2px solid #bbf7d0; padding: 15px; border-radius: 16px; color: #14532d; margin-bottom: 15px; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; background: white; padding: 15px; border-radius: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .cal-day-label { text-align: center; font-size: 11px; font-weight: bold; color: #9d174d; }
+        .cal-date-link { height: 32px; display: flex; justify-content: center; align-items: center; border-radius: 50%; font-size: 13px; font-weight: 600; background-color: #f3f4f6; color: #9ca3af; text-decoration: none; }
+        .cal-date-link.filled { background-color: #f472b6; color: white; }
+
+        /* --- THEME 2: Analytics View (Yellow, Orange, Light Blue) --- */
+        .theme-analytics { background-color: #fefce8; color: #1e293b; flex: 1; }
+        .header-orange { background: linear-gradient(135deg, #fed7aa, #ffedd5); padding: 15px 20px; display: flex; align-items: center; border-bottom: 2px solid #f97316; color: #c2410c; }
+        .progress-circle-box { display: flex; justify-content: center; align-items: center; margin: 20px 0; background: white; padding: 20px; border-radius: 16px; }
+        .chart-bar-container { display: flex; align-items: flex-end; justify-content: space-around; height: 100px; background: #e0f2fe; border: 2px solid #bae6fd; padding: 15px; border-radius: 16px; }
+        .analytic-bar { width: 22px; background-color: #0284c7; border-radius: 4px 4px 0 0; height: 60px; }
+        .analytic-bar.missed { background-color: #cbd5e1; height: 15px; }
+        .bar-label-container { display: flex; justify-content: space-around; margin-top: 5px; font-size: 11px; font-weight: bold; color: #475569; }
+
+        /* --- THEME 3: Focus Timer View (Purple and Black) --- */
+        .theme-focus { background-color: #090514; color: #e9d5ff; flex: 1; }
+        .header-purple { background: linear-gradient(135deg, #3b0764, #120024); padding: 15px 20px; display: flex; align-items: center; border-bottom: 1px solid #6b21a8; color: #e9d5ff; }
+        
+        /* Interactive Input Selector Styles */
+        .timer-config { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 20px; }
+        .timer-input { width: 70px; background-color: #1e1b4b; border: 1.5px solid #6b21a8; border-radius: 10px; padding: 8px; color: #c084fc; text-align: center; font-size: 16px; font-weight: bold; }
+        .timer-input:focus { outline: none; border-color: #a855f7; }
+        
+        .timer-display { font-size: 54px; font-weight: bold; font-family: monospace; text-align: center; margin: 25px 0; color: #c084fc; text-shadow: 0 0 15px rgba(192,132,252,0.4); }
+        .timer-btn-row { display: flex; justify-content: center; gap: 12px; margin-bottom: 20px; }
+        .timer-btn { background-color: #6b21a8; border: none; color: white; padding: 12px 24px; border-radius: 12px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .timer-btn:active { transform: scale(0.95); }
+        .timer-btn.pause { background-color: #4a044e; }
+        
+        .back-btn { text-decoration: none; font-size: 20px; margin-right: 15px; font-weight: bold; color: inherit; }
+        .tab-cal-btn { background-color: #fbcfe8; color: #9d174d; }
+        .tab-cal-btn.active { background-color: #f472b6; color: white; }
+        .tab-ana-btn { background-color: #fed7aa; color: #c2410c; }
+        .tab-ana-btn.active { background-color: #f97316; color: white; }
+        .tab-foc-btn { background-color: #3b0764; color: #e9d5ff; }
+        .tab-foc-btn.active { background-color: #c084fc; color: #120024; }
+    </style>
+</head>
+<body>
+
+    <div class="phone-canvas">
+        
+        <!-- ================= VIEW 1: MAIN DASHBOARD ================= -->
+        {% if data.current_view == 'list' %}
+        <div class="dash-header">
+            <h2 style="margin: 0; font-size: 22px;">🎯 Habit Hub</h2>
+        </div>
+        <div class="screen-content theme-dashboard">
+            <form class="add-habit-form" action="/add_habit" method="POST">
+                <input type="text" name="habit_name" class="input-box" placeholder="Write custom habit..." required autocomplete="off">
+                <button type="submit" class="submit-btn">Create</button>
+            </form>
+
+            {% for habit in data.habits %}
+            <div class="habit-card" onclick="window.location.href='/view_habit/{{ loop.index0 }}'">
+                <strong>{{ habit.name }}</strong>
+                <span style="color: #38bdf8; font-size: 13px;">View Analytics →</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        <!-- ================= NESTED WORKSPACE HUB ================= -->
+        {% if data.current_view == 'detail' %}
+        {% set habit = data.habits[data.selected_habit_id] %}
+        
+        {% if data.active_tab == 'calendar' %}
+            <div class="header-pink"><a href="/go_back" class="back-btn">←</a><h3 style="margin:0;">Calendar Vault</h3></div>
+            <div class="screen-content theme-calendar">
+        {% elif data.active_tab == 'analytics' %}
+            <div class="header-orange"><a href="/go_back" class="back-btn">←</a><h3 style="margin:0;">Metrics Engine</h3></div>
+            <div class="screen-content theme-analytics">
+        {% else %}
+            <div class="header-purple"><a href="/go_back" class="back-btn">←</a><h3 style="margin:0;">Deep Focus</h3></div>
+            <div class="screen-content theme-focus">
+        {% endif %}
+
+            <h2 style="margin: 0 0 15px 0; text-align: center;">{{ habit.name }}</h2>
+
+            <!-- Internal Tab Navigation Menu -->
+            <div class="sub-nav">
+                <a href="/change_tab/calendar" class="sub-nav-item tab-cal-btn {% if data.active_tab == 'calendar' %}active{% endif %}">📅 Cal</a>
+                <a href="/change_tab/analytics" class="sub-nav-item tab-ana-btn {% if data.active_tab == 'analytics' %}active{% endif %}">📊 Stats</a>
+                <a href="/change_tab/focus" class="sub-nav-item tab-foc-btn {% if data.active_tab == 'focus' %}active{% endif %}">⏱️ Focus</a>
+            </div>
+
+            <!-- SUB-TAB 1: INTERACTIVE CALENDAR -->
+            {% if data.active_tab == 'calendar' %}
+            <div class="panel-green">
+                <strong style="display:block; margin-bottom:5px;">💡 Tappable Blocks</strong>
+                Click any numeric square below to record or remove your complete checkmark logs.
+            </div>
+            <div class="calendar-grid">
+                <div class="cal-day-label">S</div><div class="cal-day-label">M</div><div class="cal-day-label">T</div>
+                <div class="cal-day-label">W</div><div class="cal-day-label">T</div><div class="cal-day-label">F</div><div class="cal-day-label">S</div>
+                {% for d in range(1, 15) %}
+                <a href="/toggle_calendar_day/{{ d }}" class="cal-date-link {% if d in habit.history %}filled{% endif %}">
+                    {{ d }}
+                </a>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- SUB-TAB 2: CHART METRICS PANEL -->
+            {% if data.active_tab == 'analytics' %}
+            <div class="progress-circle-box">
+                <svg width="120" height="120" viewBox="0 0 36 36">
+                    <path stroke="#e2e8f0" stroke-width="3.5" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                    <path stroke="#f97316" stroke-dasharray="{{ habit.completion_rate }}, 100" stroke-width="3.5" stroke-linecap="round" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                    <text x="18" y="20.3" font-size="7" font-weight="bold" text-anchor="middle" fill="#c2410c">{{ habit.completion_rate }}%</text>
+                </svg>
+            </div>
+
+            <h4 style="margin: 10px 0 5px 0;">Weekly Activity Logs</h4>
+            <div class="chart-bar-container">
+                {% for log_val in habit.weekly_data %}
+                    <div class="analytic-bar {% if log_val == 0 %}missed{% endif %}"></div>
+                {% endfor %}
+            </div>
+            <div class="bar-label-container">
+                <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+            </div>
+            {% endif %}
+
+            <!-- SUB-TAB 3: MODIFIED INTERACTIVE FOCUS TIMER WORKSPACE -->
+            {% if data.active_tab == 'focus' %}
+            <div class="timer-config" id="setup-panel">
+                <label style="font-size: 14px; font-weight: 500;">Set Session Duration:</label>
+                <input type="number" id="minutes-input" class="timer-input" min="1" max="180" value="25">
+                <span style="font-size: 14px; font-weight: bold; color: #c084fc;">Min</span>
+            </div>
+
+            <div class="timer-display" id="clock">25:00</div>
+            
+            <div class="timer-btn-row">
+                <button class="timer-btn" id="ctrl-btn" onclick="toggleTimer()">Start</button>
+                <button class="timer-btn pause" onclick="resetTimer()">Reset</button>
+            </div>
+
+            <script>
+                let timeRemaining = 1500; // Tracks remaining countdown seconds
+                let activeInterval = null;
+                let isRunning = false;
+
+                // Keeps view elements exactly in sync with operational logic variables
+                function updateDisplay() {
+                    let mins = Math.floor(timeRemaining / 60);
+                    let secs = timeRemaining % 60;
+                    document.getElementById('clock').innerText = 
+                        (mins < 10 ? '0' : '') + mins + ':' + (secs < 10 ? '0' : '') + secs;
+                }
+
+                function toggleTimer() {
+                    const inputEl = document.getElementById('minutes-input');
+                    const btnEl = document.getElementById('ctrl-btn');
+                    
+                    if (!isRunning) {
+                        // Start/Resume operational path
+                        if (activeInterval === null) {
+                            // First boot initialization route
+                            let chosenMins = parseInt(inputEl.value) || 25;
+                            timeRemaining = chosenMins * 60;
+                        }
+                        
+                        // Locks setting panel during active run cycles
+                        inputEl.disabled = true;
+                        isRunning = true;
+                        btnEl.innerText = "Pause";
+                        btnEl.style.backgroundColor = "#9333ea";
+                        
+                        activeInterval = setInterval(() => {
+                            if (timeRemaining > 0) {
+                                timeRemaining--;
+                                updateDisplay();
+                            } else {
+                                clearInterval(activeInterval);
+                                resetTimer();
+                                alert("🌟 Focus session finished! Time to take a short break.");
+                            }
+                        }, 1000);
+                    } else {
+                        // Pause structural path
+                        clearInterval(activeInterval);
+                        activeInterval = true; // Flag to preserve context state
+                        isRunning = false;
+                        btnEl.innerText = "Resume";
+                        btnEl.style.backgroundColor = "#6b21a8";
+                    }
+                }
+
+                function resetTimer() {
+                    clearInterval(activeInterval);
+                    activeInterval = null;
+                    isRunning = false;
+                    
+                    const inputEl = document.getElementById('minutes-input');
+                    inputEl.disabled = false;
+                    
+                    let chosenMins = parseInt(inputEl.value) || 25;
+                    timeRemaining = chosenMins * 60;
+                    updateDisplay();
+                    
+                    const btnEl = document.getElementById('ctrl-btn');
+                    btnEl.innerText = "Start";
+                    btnEl.style.backgroundColor = "#6b21a8";
+                }
+
+                // Listens to manual input adjustments to update the clock instantly before starting
+                document.getElementById('minutes-input').addEventListener('input', function(e) {
+                    if (!isRunning && activeInterval === null) {
+                        let mins = parseInt(e.target.value) || 0;
+                        timeRemaining = mins * 60;
+                        updateDisplay();
+                    }
+                });
+            </script>
+            {% endif %}
+
+        </div>
+        {% endif %}
+
+    </div>
+
+</body>
+</html>
